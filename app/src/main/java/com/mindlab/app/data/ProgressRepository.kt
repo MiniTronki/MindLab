@@ -26,7 +26,13 @@ class ProgressRepository(private val dao: ResultDao) {
 
     val homeStats: Flow<HomeStats> = dao.observeAll().map { compute(it) }
 
+    val results: Flow<List<ExerciseResult>> = dao.observeAll()
+
     suspend fun record(result: ExerciseResult) = dao.insert(result)
+
+    suspend fun lastFor(type: String): ExerciseResult? = dao.lastForType(type)
+
+    suspend fun bestLevel(type: String): Int? = dao.bestLevel(type)
 
     suspend fun resetAll() = dao.deleteAll()
 

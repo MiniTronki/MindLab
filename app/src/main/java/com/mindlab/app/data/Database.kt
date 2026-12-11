@@ -39,6 +39,12 @@ interface ResultDao {
 
     @Query("DELETE FROM exercise_results")
     suspend fun deleteAll()
+
+    @Query("SELECT * FROM exercise_results WHERE exerciseType = :type ORDER BY timestamp DESC LIMIT 1")
+    suspend fun lastForType(type: String): ExerciseResult?
+
+    @Query("SELECT MAX(difficulty) FROM exercise_results WHERE exerciseType = :type AND correct = 1")
+    suspend fun bestLevel(type: String): Int?
 }
 
 // IMPORTANTE: al añadir tablas en fases futuras se subirá la versión con una Migration

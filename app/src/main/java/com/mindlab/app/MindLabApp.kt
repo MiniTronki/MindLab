@@ -22,7 +22,7 @@ class MindLabApp : Application() {
 
 /** Punto único donde se crean las dependencias. Las fases siguientes añaden aquí sus repositorios. */
 class AppContainer(context: Context) {
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val database = MindLabDatabase.build(context)
 
     val repository = ProgressRepository(database.resultDao())

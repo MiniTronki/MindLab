@@ -73,7 +73,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             Text("Dificultad preferida", style = MaterialTheme.typography.bodyLarge)
             Text(
-                "Dificultad con la que empiezan los ejercicios nuevos",
+                "Nivel con el que empiezas cada ejercicio la primera vez; después se adapta a tu rendimiento",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

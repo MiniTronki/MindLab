@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,7 +67,11 @@ import java.util.Locale
 import kotlin.math.max
 
 @Composable
-fun HomeScreen(onOpenSettings: () -> Unit, vm: HomeViewModel = viewModel()) {
+fun HomeScreen(
+    onOpenSettings: () -> Unit,
+    onOpenModule: (TrainingModule) -> Unit,
+    vm: HomeViewModel = viewModel()
+) {
     val stats by vm.stats.collectAsStateWithLifecycle()
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         val current = stats
@@ -75,13 +80,18 @@ fun HomeScreen(onOpenSettings: () -> Unit, vm: HomeViewModel = viewModel()) {
                 CircularProgressIndicator()
             }
         } else {
-            HomeContent(current, padding, onOpenSettings)
+            HomeContent(current, padding, onOpenSettings, onOpenModule)
         }
     }
 }
 
 @Composable
-private fun HomeContent(stats: HomeStats, padding: PaddingValues, onOpenSettings: () -> Unit) {
+private fun HomeContent(
+    stats: HomeStats,
+    padding: PaddingValues,
+    onOpenSettings: () -> Unit,
+    onOpenModule: (TrainingModule) -> Unit
+) {
     val info = stats.level
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -213,7 +223,7 @@ private fun HomeContent(stats: HomeStats, padding: PaddingValues, onOpenSettings
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     pair.forEach { module ->
-                        ModuleCard(module, Modifier.weight(1f).fillMaxHeight())
+                        ModuleCard(module, Modifier.weight(1f).fillMaxHeight(), onClick = { onOpenModule(module) })
                     }
                 }
             }
@@ -231,7 +241,7 @@ private fun HomeContent(stats: HomeStats, padding: PaddingValues, onOpenSettings
                 if (stats.totalExercises == 0) {
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Aún no has completado ningún ejercicio. Cada módulo se activa cuando está listo para jugar.",
+                        "Aún no has completado ningún ejercicio. Elige un módulo para empezar a entrenar.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -250,10 +260,10 @@ private fun StatItem(label: String, value: String) {
 }
 
 @Composable
-private fun ModuleCard(module: TrainingModule, modifier: Modifier) {
+private fun ModuleCard(module: TrainingModule, modifier: Modifier, onClick: () -> Unit) {
     val enabled = module.available
     Surface(
-        modifier = modifier,
+        modifier = if (enabled) modifier.clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick) else modifier,
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, if (enabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MlBorder)
@@ -281,6 +291,9 @@ private fun ModuleCard(module: TrainingModule, modifier: Modifier) {
             if (!enabled) {
                 Spacer(Modifier.height(8.dp))
                 Text("Llega en la fase ${module.phase}", style = MaterialTheme.typography.labelMedium, color = MlViolet)
+            } else {
+                Spacer(Modifier.height(8.dp))
+                Text("Toca para entrenar", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
     }

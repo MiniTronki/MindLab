@@ -38,7 +38,7 @@ enum class TrainingModule(
     MEMORY(
         "Memoria",
         "Números, secuencias, espacios y palabras.",
-        Icons.Filled.Memory, phase = 2, available = false
+        Icons.Filled.Memory, phase = 2, available = true
     ),
     LOGIC(
         "Lógica",
@@ -48,6 +48,6 @@ enum class TrainingModule(
     ATTENTION(
         "Atención",
         "Concentración, reacción y búsqueda visual.",
-        Icons.Filled.CenterFocusStrong, phase = 2, available = false
+        Icons.Filled.CenterFocusStrong, phase = 2, available = true
     )
 }
