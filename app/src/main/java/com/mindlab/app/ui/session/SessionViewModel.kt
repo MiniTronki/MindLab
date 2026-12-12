@@ -26,6 +26,7 @@ data class SessionState(
     val xpEarned: Int = 0,
     val maxCorrectLevel: Int = 0,
     val bestBefore: Int = 0,
+    val seenIds: Set<String> = emptySet(),
     val finished: Boolean = false
 )
 
@@ -42,12 +43,14 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val last = container.repository.lastFor(type.name)
             val best = container.repository.bestLevel(type.name) ?: 0
+            val seen = container.repository.seenIds(type.name).toSet()
             val preference = container.settings.settings.first().difficulty
             _state.value = SessionState(
                 loading = false,
                 type = type,
                 level = Adaptive.startLevel(last, type, preference),
-                bestBefore = best
+                bestBefore = best,
+                seenIds = seen
             )
         }
     }
@@ -61,7 +64,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val record = ExerciseResult(
             module = type.module.name,
             exerciseType = type.name,
-            exerciseId = "${type.name}-L${s.level}",
+            exerciseId = result.contentId.ifEmpty { "${type.name}-L${s.level}" },
             difficulty = s.level,
             correct = result.correct,
             score = result.score,
@@ -79,6 +82,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
             correctCount = s.correctCount + if (result.correct) 1 else 0,
             scoreSum = s.scoreSum + result.score,
             xpEarned = s.xpEarned + xp,
+            seenIds = if (result.contentId.isEmpty()) s.seenIds else s.seenIds + result.contentId,
             maxCorrectLevel = if (result.correct) max(s.maxCorrectLevel, s.level) else s.maxCorrectLevel,
             finished = nextRound >= type.rounds
         )
@@ -91,7 +95,8 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
             loading = false,
             type = type,
             level = s.level,
-            bestBefore = max(s.bestBefore, s.maxCorrectLevel)
+            bestBefore = max(s.bestBefore, s.maxCorrectLevel),
+            seenIds = s.seenIds
         )
     }
 }

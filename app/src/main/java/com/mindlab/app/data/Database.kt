@@ -43,6 +43,9 @@ interface ResultDao {
     @Query("SELECT * FROM exercise_results WHERE exerciseType = :type ORDER BY timestamp DESC LIMIT 1")
     suspend fun lastForType(type: String): ExerciseResult?
 
+    @Query("SELECT DISTINCT exerciseId FROM exercise_results WHERE exerciseType = :type")
+    suspend fun exerciseIds(type: String): List<String>
+
     @Query("SELECT MAX(difficulty) FROM exercise_results WHERE exerciseType = :type AND correct = 1")
     suspend fun bestLevel(type: String): Int?
 }

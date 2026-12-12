@@ -26,7 +26,20 @@ enum class ExerciseType(
     ATT_CHANGE(TrainingModule.ATTENTION, "Reconocimiento de cambios", "Detecta qué ha cambiado entre dos escenas."),
     ATT_SELECTIVE(TrainingModule.ATTENTION, "Atención selectiva", "Indica el color de la tinta e ignora lo que dice la palabra."),
     ATT_REACTION(TrainingModule.ATTENTION, "Tiempo de reacción", "Toca en cuanto la pantalla cambie de color.", rounds = 6, maxLevel = 8),
-    ATT_SEARCH(TrainingModule.ATTENTION, "Búsqueda visual", "Encuentra el símbolo objetivo entre los distractores.");
+    ATT_SEARCH(TrainingModule.ATTENTION, "Búsqueda visual", "Encuentra el símbolo objetivo entre los distractores."),
+
+    LOG_SERIES(TrainingModule.LOGIC, "Series numéricas", "Descubre la regla y continúa la serie."),
+    LOG_PATTERNS(TrainingModule.LOGIC, "Patrones lógicos", "Encuentra la figura que continúa el patrón."),
+    LOG_MATH(TrainingModule.LOGIC, "Problemas matemáticos", "Cálculo mental, porcentajes y problemas con enunciado."),
+    LOG_RIDDLES(TrainingModule.LOGIC, "Acertijos", "Adivinanzas y trampas del lenguaje, con explicación."),
+    LOG_REASONING(TrainingModule.LOGIC, "Problemas de razonamiento", "Silogismos, mentirosos y problemas clásicos."),
+    LOG_LATERAL(TrainingModule.LOGIC, "Pensamiento lateral", "Situaciones extrañas con una explicación ingeniosa."),
+    LOG_DEDUCTION(TrainingModule.LOGIC, "Deducciones lógicas", "Ordena a las personas a partir de las pistas."),
+
+    OBS_SCENE(TrainingModule.OBSERVATION, "Recuerda la escena", "Observa una escena y responde preguntas sobre ella."),
+    OBS_DIFFERENCES(TrainingModule.OBSERVATION, "Encuentra las diferencias", "Compara dos escenas y marca lo que ha cambiado."),
+    OBS_MOVED(TrainingModule.OBSERVATION, "Objetos que se movieron", "Recuerda dónde estaba cada objeto."),
+    OBS_MISSING(TrainingModule.OBSERVATION, "¿Qué falta?", "Descubre qué objeto ha desaparecido de la escena.");
 
     companion object {
         fun fromId(id: String): ExerciseType? = values().firstOrNull { it.name == id }

@@ -34,6 +34,8 @@ class ProgressRepository(private val dao: ResultDao) {
 
     suspend fun bestLevel(type: String): Int? = dao.bestLevel(type)
 
+    suspend fun seenIds(type: String): List<String> = dao.exerciseIds(type)
+
     suspend fun resetAll() = dao.deleteAll()
 
     private fun compute(results: List<ExerciseResult>): HomeStats {

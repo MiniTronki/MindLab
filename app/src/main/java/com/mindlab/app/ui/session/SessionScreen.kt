@@ -105,7 +105,7 @@ fun SessionScreen(typeId: String, onExit: () -> Unit, vm: SessionViewModel = vie
                     else -> {
                         val round = state.round
                         key(round) {
-                            GameHost(type, state.level, vm.feedback) { result ->
+                            GameHost(type, state.level, state.seenIds, vm.feedback) { result ->
                                 vm.finishRound(round, result)
                             }
                         }

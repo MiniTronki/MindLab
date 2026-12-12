@@ -23,7 +23,7 @@ enum class TrainingModule(
     OBSERVATION(
         "Observación",
         "Detalles, diferencias y escenas que cambian.",
-        Icons.Filled.Visibility, phase = 3, available = false
+        Icons.Filled.Visibility, phase = 3, available = true
     ),
     DEDUCTION(
         "Deducción",
@@ -43,7 +43,7 @@ enum class TrainingModule(
     LOGIC(
         "Lógica",
         "Acertijos, series y razonamiento.",
-        Icons.Filled.Extension, phase = 3, available = false
+        Icons.Filled.Extension, phase = 3, available = true
     ),
     ATTENTION(
         "Atención",

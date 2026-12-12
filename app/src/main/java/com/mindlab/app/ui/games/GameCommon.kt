@@ -55,7 +55,13 @@ import com.mindlab.app.ui.theme.MlError
 import com.mindlab.app.ui.theme.MlSuccess
 
 /** Resultado de una ronda: lo que cada ejercicio devuelve al terminar. score va de 0 a 100. */
-class RoundResult(val correct: Boolean, val score: Int, val durationMs: Long)
+class RoundResult(
+    val correct: Boolean,
+    val score: Int,
+    val durationMs: Long,
+    /** Identificador del contenido jugado (banco de preguntas). Evita repetir preguntas ya vistas. */
+    val contentId: String = ""
+)
 
 enum class Phase { READY, SHOW, BLANK, RECALL, FEEDBACK }
 
