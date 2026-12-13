@@ -28,12 +28,12 @@ enum class TrainingModule(
     DEDUCTION(
         "Deducción",
         "Casos de investigación con pruebas y testimonios.",
-        Icons.Filled.Search, phase = 4, available = false
+        Icons.Filled.Search, phase = 4, available = true
     ),
     PSYCHOLOGY(
         "Psicología",
         "Sesgos, percepción y memoria, con actividades.",
-        Icons.Filled.Psychology, phase = 4, available = false
+        Icons.Filled.Psychology, phase = 4, available = true
     ),
     MEMORY(
         "Memoria",

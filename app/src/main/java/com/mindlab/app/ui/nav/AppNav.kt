@@ -10,8 +10,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.mindlab.app.domain.TrainingModule
+import com.mindlab.app.ui.deduction.CaseListScreen
+import com.mindlab.app.ui.deduction.CaseScreen
 import com.mindlab.app.ui.home.HomeScreen
 import com.mindlab.app.ui.module.ModuleScreen
+import com.mindlab.app.ui.psychology.ConceptListScreen
+import com.mindlab.app.ui.psychology.ConceptScreen
 import com.mindlab.app.ui.session.SessionScreen
 import com.mindlab.app.ui.settings.AboutScreen
 import com.mindlab.app.ui.settings.PrivacyScreen
@@ -24,6 +28,8 @@ object Routes {
     const val ABOUT = "about"
     const val MODULE = "module/{module}"
     const val PLAY = "play/{type}"
+    const val CASE = "case/{id}"
+    const val CONCEPT = "concept/{id}"
 }
 
 @Composable
@@ -56,17 +62,39 @@ fun AppNav() {
             val name = entry.arguments?.getString("module")
             val module = TrainingModule.values().firstOrNull { it.name == name }
             if (module != null) {
-                ModuleScreen(
-                    module = module,
-                    onBack = { nav.popBackStack() },
-                    onPlay = { type -> nav.navigate("play/${type.name}") }
-                )
+                when (module) {
+                    TrainingModule.DEDUCTION -> CaseListScreen(
+                        onBack = { nav.popBackStack() },
+                        onOpenCase = { id -> nav.navigate("case/$id") }
+                    )
+                    TrainingModule.PSYCHOLOGY -> ConceptListScreen(
+                        onBack = { nav.popBackStack() },
+                        onOpen = { id -> nav.navigate("concept/$id") }
+                    )
+                    else -> ModuleScreen(
+                        module = module,
+                        onBack = { nav.popBackStack() },
+                        onPlay = { type -> nav.navigate("play/${type.name}") }
+                    )
+                }
             }
         }
         composable(Routes.PLAY) { entry ->
             SessionScreen(
                 typeId = entry.arguments?.getString("type") ?: "",
                 onExit = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.CASE) { entry ->
+            CaseScreen(
+                caseId = entry.arguments?.getString("id") ?: "",
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.CONCEPT) { entry ->
+            ConceptScreen(
+                conceptId = entry.arguments?.getString("id") ?: "",
+                onBack = { nav.popBackStack() }
             )
         }
     }
