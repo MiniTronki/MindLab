@@ -25,10 +25,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -49,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,10 +64,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mindlab.app.data.DayStat
 import com.mindlab.app.data.HomeStats
+import com.mindlab.app.domain.ChallengeStatus
 import com.mindlab.app.domain.TrainingModule
 import com.mindlab.app.ui.common.MindLabLogo
 import com.mindlab.app.ui.common.MlCard
 import com.mindlab.app.ui.theme.MlBorder
+import com.mindlab.app.ui.theme.MlSuccess
 import com.mindlab.app.ui.theme.MlViolet
 import java.time.format.TextStyle as DayTextStyle
 import java.util.Locale
@@ -70,9 +79,14 @@ import kotlin.math.max
 fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenModule: (TrainingModule) -> Unit,
+    onOpenStats: () -> Unit,
+    onOpenAchievements: () -> Unit,
+    onOpenCoach: () -> Unit,
     vm: HomeViewModel = viewModel()
 ) {
     val stats by vm.stats.collectAsStateWithLifecycle()
+    val challenges by vm.challenges.collectAsStateWithLifecycle()
+    val newAchievements by vm.newAchievements.collectAsStateWithLifecycle()
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         val current = stats
         if (current == null) {
@@ -80,17 +94,52 @@ fun HomeScreen(
                 CircularProgressIndicator()
             }
         } else {
-            HomeContent(current, padding, onOpenSettings, onOpenModule)
+            HomeContent(
+                stats = current,
+                challenges = challenges,
+                padding = padding,
+                onOpenSettings = onOpenSettings,
+                onOpenModule = onOpenModule,
+                onOpenStats = onOpenStats,
+                onOpenAchievements = onOpenAchievements,
+                onOpenCoach = onOpenCoach
+            )
         }
+    }
+    if (newAchievements.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { vm.markAnnounced(newAchievements.map { it.id }.toSet()) },
+            title = { Text(if (newAchievements.size == 1) "¡Nuevo logro!" else "¡Nuevos logros!") },
+            text = {
+                Column {
+                    newAchievements.forEach { a ->
+                        Text(a.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            a.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { vm.markAnnounced(newAchievements.map { it.id }.toSet()) }) { Text("Genial") }
+            }
+        )
     }
 }
 
 @Composable
 private fun HomeContent(
     stats: HomeStats,
+    challenges: List<ChallengeStatus>,
     padding: PaddingValues,
     onOpenSettings: () -> Unit,
-    onOpenModule: (TrainingModule) -> Unit
+    onOpenModule: (TrainingModule) -> Unit,
+    onOpenStats: () -> Unit,
+    onOpenAchievements: () -> Unit,
+    onOpenCoach: () -> Unit
 ) {
     val info = stats.level
     LazyColumn(
@@ -198,6 +247,17 @@ private fun HomeContent(
 
         item {
             MlCard(Modifier.fillMaxWidth()) {
+                Text("Retos de hoy", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(10.dp))
+                challenges.forEach { c ->
+                    ChallengeRow(c)
+                    Spacer(Modifier.height(10.dp))
+                }
+            }
+        }
+
+        item {
+            MlCard(Modifier.fillMaxWidth()) {
                 Text("Actividad de los últimos 7 días", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
                 WeekChart(stats.last7)
@@ -208,6 +268,14 @@ private fun HomeContent(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                QuickLink("Estadísticas", Icons.Filled.BarChart, Modifier.weight(1f), onOpenStats)
+                QuickLink("Logros", Icons.Filled.EmojiEvents, Modifier.weight(1f), onOpenAchievements)
+                QuickLink("Coach", Icons.Filled.Lightbulb, Modifier.weight(1f), onOpenCoach)
             }
         }
 
@@ -354,5 +422,50 @@ private fun formatDuration(ms: Long): String {
         hours > 0 -> "${hours} h ${minutes} min"
         minutes > 0 -> "${minutes} min"
         else -> "${totalSeconds} s"
+    }
+}
+
+@Composable
+private fun QuickLink(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        modifier = modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MlBorder)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@Composable
+private fun ChallengeRow(c: ChallengeStatus) {
+    Column {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(c.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            if (c.done) {
+                Icon(Icons.Filled.CheckCircle, contentDescription = "Completado", tint = MlSuccess)
+            } else {
+                Text("${c.progress}/${c.target}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        LinearProgressIndicator(
+            progress = { c.progress.toFloat() / c.target },
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+            color = if (c.done) MlSuccess else MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+        Text(
+            if (c.done) "Completado: +${c.reward} XP" else "Recompensa: +${c.reward} XP",
+            style = MaterialTheme.typography.labelSmall,
+            color = if (c.done) MlSuccess else MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

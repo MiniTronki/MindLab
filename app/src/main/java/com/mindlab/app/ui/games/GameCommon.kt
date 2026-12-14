@@ -224,7 +224,7 @@ fun PatternGrid(n: Int, filled: Set<Int>, modifier: Modifier = Modifier, color: 
             for (c in 0 until n) {
                 val on = (r * n + c) in filled
                 drawRoundRect(
-                    if (on) color else Color(0x1AFFFFFF),
+                    if (on) color else Color(0x33808080),
                     Offset(c * (cell + gap), r * (cell + gap)),
                     Size(cell, cell),
                     CornerRadius(cell * 0.2f)

@@ -1,5 +1,6 @@
 package com.mindlab.app.data
 
+import com.mindlab.app.domain.CustomTypes
 import com.mindlab.app.domain.LevelInfo
 import com.mindlab.app.domain.Progression
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +39,7 @@ class ProgressRepository(private val dao: ResultDao) {
 
     suspend fun resetAll() = dao.deleteAll()
 
+    /** Los bonus de retos diarios suman XP pero no cuentan como ejercicios. */
     private fun compute(results: List<ExerciseResult>): HomeStats {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
@@ -45,7 +47,9 @@ class ProgressRepository(private val dao: ResultDao) {
         fun dateOf(r: ExerciseResult): LocalDate =
             Instant.ofEpochMilli(r.timestamp).atZone(zone).toLocalDate()
 
-        val byDay = results.groupBy { dateOf(it) }
+        val real = results.filter { it.exerciseType != CustomTypes.DAILY }
+        val byDay = real.groupBy { dateOf(it) }
+        val xpByDay = results.groupBy { dateOf(it) }.mapValues { entry -> entry.value.sumOf { it.xpEarned } }
 
         var streak = 0
         var cursor = if (byDay.containsKey(today)) today else today.minusDays(1)
@@ -56,12 +60,11 @@ class ProgressRepository(private val dao: ResultDao) {
 
         val last7 = (6 downTo 0).map { offset ->
             val day = today.minusDays(offset.toLong())
-            val items = byDay[day].orEmpty()
-            DayStat(day, items.size, items.sumOf { it.xpEarned })
+            DayStat(day, byDay[day].orEmpty().size, xpByDay[day] ?: 0)
         }
 
-        val total = results.size
-        val correct = results.count { it.correct }
+        val total = real.size
+        val correct = real.count { it.correct }
         val todayStat = last7.last()
 
         return HomeStats(
@@ -70,7 +73,7 @@ class ProgressRepository(private val dao: ResultDao) {
             totalExercises = total,
             correctCount = correct,
             accuracyPct = if (total == 0) 0 else Math.round(correct * 100f / total),
-            totalTimeMs = results.sumOf { it.durationMs },
+            totalTimeMs = real.sumOf { it.durationMs },
             todayCount = todayStat.count,
             todayXp = todayStat.xp,
             last7 = last7

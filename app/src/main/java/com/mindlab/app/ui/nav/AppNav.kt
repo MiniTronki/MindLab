@@ -10,6 +10,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.mindlab.app.domain.TrainingModule
+import com.mindlab.app.ui.achievements.AchievementsScreen
+import com.mindlab.app.ui.coach.CoachScreen
 import com.mindlab.app.ui.deduction.CaseListScreen
 import com.mindlab.app.ui.deduction.CaseScreen
 import com.mindlab.app.ui.home.HomeScreen
@@ -20,6 +22,7 @@ import com.mindlab.app.ui.session.SessionScreen
 import com.mindlab.app.ui.settings.AboutScreen
 import com.mindlab.app.ui.settings.PrivacyScreen
 import com.mindlab.app.ui.settings.SettingsScreen
+import com.mindlab.app.ui.stats.StatsScreen
 
 object Routes {
     const val HOME = "home"
@@ -30,6 +33,9 @@ object Routes {
     const val PLAY = "play/{type}"
     const val CASE = "case/{id}"
     const val CONCEPT = "concept/{id}"
+    const val STATS = "stats"
+    const val ACHIEVEMENTS = "achievements"
+    const val COACH = "coach"
 }
 
 @Composable
@@ -46,7 +52,10 @@ fun AppNav() {
         composable(Routes.HOME) {
             HomeScreen(
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
-                onOpenModule = { module -> nav.navigate("module/${module.name}") }
+                onOpenModule = { module -> nav.navigate("module/${module.name}") },
+                onOpenStats = { nav.navigate(Routes.STATS) },
+                onOpenAchievements = { nav.navigate(Routes.ACHIEVEMENTS) },
+                onOpenCoach = { nav.navigate(Routes.COACH) }
             )
         }
         composable(Routes.SETTINGS) {
@@ -89,6 +98,14 @@ fun AppNav() {
             CaseScreen(
                 caseId = entry.arguments?.getString("id") ?: "",
                 onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.STATS) { StatsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.ACHIEVEMENTS) { AchievementsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.COACH) {
+            CoachScreen(
+                onBack = { nav.popBackStack() },
+                onNavigate = { route -> nav.navigate(route) }
             )
         }
         composable(Routes.CONCEPT) { entry ->

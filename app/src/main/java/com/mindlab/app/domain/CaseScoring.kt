@@ -7,6 +7,8 @@ import kotlin.math.max
 object CustomTypes {
     const val CASE = "DED_CASE"
     const val CONCEPT = "PSY_CONCEPT"
+    /** Bonus de XP por retos diarios: suma experiencia pero no cuenta como ejercicio. */
+    const val DAILY = "DAILY_BONUS"
 }
 
 class CaseOutcome(

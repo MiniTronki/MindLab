@@ -1,6 +1,8 @@
 package com.mindlab.app
 
 import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
 import com.mindlab.app.data.FeedbackManager
 import com.mindlab.app.data.MindLabDatabase
@@ -17,6 +19,21 @@ class MindLabApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        createNotificationChannel()
+    }
+
+    private fun createNotificationChannel() {
+        val channel = NotificationChannel(
+            REMINDER_CHANNEL,
+            "Recordatorio diario",
+            NotificationManager.IMPORTANCE_DEFAULT
+        )
+        channel.description = "Aviso diario para mantener tu racha de entrenamiento"
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+
+    companion object {
+        const val REMINDER_CHANNEL = "daily_reminder"
     }
 }
 
